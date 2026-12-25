@@ -1,0 +1,64 @@
+LICENCIA PROPIETARIA — TODOS LOS DERECHOS RESERVADOS
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2026 David Angulo (@DavidAngulo02)
+Repositorio oficial: https://github.com/DavidAngulo02/RubikTutor
+
+---
+
+ESPAÑOL
+
+Esta obra (incluyendo el código fuente, arquitectura, algoritmos, lógica
+pedagógica, motor 3D, sistema de detección y calibración de color, diseños de
+interfaz, textos, documentación, capturas de pantalla y demás materiales
+asociados al proyecto "RubikTutor") es propiedad intelectual exclusiva de
+David Angulo (@DavidAngulo02).
+
+Quedan estrictamente reservados todos los derechos. Sin autorización previa,
+expresa y por escrito del titular de los derechos, NO se permite:
+
+1. Copiar, reproducir, publicar o redistribuir total o parcialmente el código
+   fuente, recursos gráficos o binarios derivados.
+2. Modificar, adaptar, traducir o crear obras derivadas basadas en este
+   proyecto.
+3. Usar el proyecto o cualquiera de sus componentes con fines comerciales o
+   lucrativos, ni distribuirlo en tiendas de aplicaciones (como Google Play,
+   F-Droid u otras).
+4. Presentar este proyecto, su código o su diseño como obra propia, ni
+   eliminar o alterar los avisos de autoría y derechos de autor.
+5. Sublicenciar, vender, alquilar o ceder derechos sobre el software.
+
+Únicamente se permite visualizar el contenido público de este repositorio
+a través de GitHub con fines de evaluación, revisión o referencia de
+portafolio personal.
+
+Para solicitar permisos de uso, licencia comercial o colaboración, contacta
+al autor a través de su perfil oficial de GitHub:
+https://github.com/DavidAngulo02
+
+---
+
+ENGLISH
+
+This work (including all source code, architecture, algorithms, pedagogical
+logic, 3D rendering engine, color detection and calibration pipeline, UI
+designs, copy, documentation, screenshots, and related assets of "RubikTutor")
+is the exclusive intellectual property of David Angulo (@DavidAngulo02).
+
+All rights are strictly reserved. Without prior express written permission
+from the copyright holder, you may NOT:
+
+1. Copy, reproduce, publish, or redistribute this source code, visual assets,
+   or compiled binaries, in whole or in part.
+2. Modify, adapt, translate, or create derivative works based on this project.
+3. Use this project or any component for commercial purposes or publish it on
+   any app store or third-party distribution platform.
+4. Claim authorship of this project, its code, or its design, or remove/alter
+   copyright and attribution notices.
+5. Sublicense, sell, rent, or transfer rights in the software.
+
+Viewing the public repository on GitHub is permitted solely for portfolio
+review and evaluation purposes.
+
+For licensing inquiries or collaboration requests, contact the author via:
+https://github.com/DavidAngulo02
