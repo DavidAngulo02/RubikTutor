@@ -196,6 +196,28 @@ El APK generado queda en `app/build/outputs/apk/debug/app-debug.apk`.
 
 ---
 
+## Versión Web (`web/` · Despliegue en Vercel)
+
+Además de la app nativa de Android (APK intacto), el repositorio incluye **RubikTutor Web** dentro de [`web/`](web/), una SPA en React + TypeScript + Vite 100% en el navegador (sin backend, con soporte offline de cálculo y webcam local):
+
+- **Resolvedor inteligente (3 modos):**
+  - **Eficiente · Pro (por defecto):** atajo exacto bidireccional cuando faltan `≤ 6` giros (resuelve en 1–6 pasos en vez de 100+), cruz corta, pares F2L directos, atajos OLL (incluyendo los 7 casos OCLL) y los **21 casos PLL**.
+  - **Óptimo (~20 giros):** algoritmo de dos fases de **Kociemba** (carga diferida con `cubejs`).
+  - **Principiante (LBL):** las 7 etapas pedagógicas clásicas con explicaciones en español para tus manos.
+- **Captura más clara (3 modos):**
+  - **Pintar 3D:** arrastra para rotar el cubo y haz clic directo sobre cada sticker con conteo `9/9` en vivo.
+  - **Cámara guiada:** incluye un cubo 3D guía animado, cruz etiquetada de colores vecinos, botones para girar la cara capturada `90°` sin retomar la foto, calibración `CIELAB + Húngaro 9×6` y subida de foto.
+  - **Red 2D / Mezcla:** editor desplegado, presets (`4 giros`, `Mezcla 20`, `OLL`, `PLL`) y pegar/copiar estado de 54 letras compatible con el APK.
+
+```bash
+cd web
+npm install
+npm run dev      # servidor local
+npm run build    # compilación de producción (dist/)
+```
+
+---
+
 ## Autoría y derechos de autor
 
 <div align="center">

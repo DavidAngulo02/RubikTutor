@@ -32,3 +32,10 @@ google-services.json
 Thumbs.db
 desktop.ini
 *.log
+
+# Web app (Vite / Vercel)
+web/node_modules/
+web/dist/
+.vercel/
+web/.vercel/
+
