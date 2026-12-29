@@ -1,18 +1,35 @@
 // Copyright (c) 2026 David Angulo (@DavidAngulo02). Todos los derechos reservados.
 package com.rubiktutor.app.core.model
 
+import com.rubiktutor.app.core.vision.CubePalette
+
 enum class CubeColor(
     val displayName: String,
     val shortCode: String,
     val argb: Long,
+    val pastelArgb: Long,
     val symbol: String
 ) {
-    WHITE("Blanco", "B", 0xFFF8FAFC, "○"),
-    RED("Rojo", "R", 0xFFEF4444, "▲"),
-    GREEN("Verde", "V", 0xFF22C55E, "■"),
-    YELLOW("Amarillo", "A", 0xFFFACC15, "◆"),
-    ORANGE("Naranja", "N", 0xFFF97316, "★"),
-    BLUE("Azul", "Z", 0xFF3B82F6, "●");
+    WHITE("Blanco", "B", 0xFFF8FAFC, 0xFFF8F6F2, "○"),
+    RED("Rojo", "R", 0xFFEF4444, 0xFFEE8692, "▲"),
+    GREEN("Verde", "V", 0xFF22C55E, 0xFF86D6A6, "■"),
+    YELLOW("Amarillo", "A", 0xFFFACC15, 0xFFF4E88A, "◆"),
+    ORANGE("Naranja", "N", 0xFFF97316, 0xFFF5AA7E, "★"),
+    BLUE("Azul", "Z", 0xFF3B82F6, 0xFF80B4EA, "●");
+
+    fun argb(palette: CubePalette = CubePalette.SOLID): Long = when (palette) {
+        CubePalette.PASTEL -> pastelArgb
+        else -> argb
+    }
+
+    fun textArgb(palette: CubePalette = CubePalette.SOLID): Long = when (palette) {
+        CubePalette.PASTEL -> 0xFF0F172A // Dark slate text ensures WCAG AAA (contrast > 6.5:1) on all light pastel hues
+        else -> when (this) {
+            WHITE, YELLOW -> 0xFF0F172A
+            GREEN -> 0xFF052E16
+            RED, ORANGE, BLUE -> 0xFFFFFFFF
+        }
+    }
 
     fun opposite(): CubeColor = when (this) {
         WHITE -> YELLOW

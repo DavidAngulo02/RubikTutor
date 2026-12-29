@@ -20,6 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -29,6 +33,7 @@ import com.rubiktutor.app.core.model.CubeColor
 import com.rubiktutor.app.core.model.CubeState
 import com.rubiktutor.app.core.model.Face
 import com.rubiktutor.app.core.model.StickerRef
+import com.rubiktutor.app.core.vision.CubePalette
 
 @Composable
 fun CubeNet2D(
@@ -39,34 +44,37 @@ fun CubeNet2D(
     onStickerClick: ((Face, Int) -> Unit)? = null,
     onFaceClick: ((Face) -> Unit)? = null,
     cellSize: Dp = 18.dp,
-    showSymbols: Boolean = false
+    showSymbols: Boolean = false,
+    palette: CubePalette = CubePalette.SOLID
 ) {
     val faceGap = 4.dp
     val faceBoxWidth = cellSize * 3 + 6.dp
 
     Column(
-        modifier = modifier,
+        modifier = modifier.semantics {
+            contentDescription = "Red 2D desplegada del cubo de Rubik"
+        },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(faceGap)
     ) {
         // Row 1: U
         Row(horizontalArrangement = Arrangement.spacedBy(faceGap)) {
             Spacer(modifier = Modifier.size(faceBoxWidth))
-            MiniFaceGrid(cube, Face.U, Face.U in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols)
+            MiniFaceGrid(cube, Face.U, Face.U in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols, palette)
             Spacer(modifier = Modifier.size(faceBoxWidth))
             Spacer(modifier = Modifier.size(faceBoxWidth))
         }
         // Row 2: L, F, R, B
         Row(horizontalArrangement = Arrangement.spacedBy(faceGap)) {
-            MiniFaceGrid(cube, Face.L, Face.L in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols)
-            MiniFaceGrid(cube, Face.F, Face.F in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols)
-            MiniFaceGrid(cube, Face.R, Face.R in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols)
-            MiniFaceGrid(cube, Face.B, Face.B in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols)
+            MiniFaceGrid(cube, Face.L, Face.L in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols, palette)
+            MiniFaceGrid(cube, Face.F, Face.F in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols, palette)
+            MiniFaceGrid(cube, Face.R, Face.R in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols, palette)
+            MiniFaceGrid(cube, Face.B, Face.B in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols, palette)
         }
         // Row 3: D
         Row(horizontalArrangement = Arrangement.spacedBy(faceGap)) {
             Spacer(modifier = Modifier.size(faceBoxWidth))
-            MiniFaceGrid(cube, Face.D, Face.D in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols)
+            MiniFaceGrid(cube, Face.D, Face.D in scannedFaces, selectedSticker, onStickerClick, onFaceClick, cellSize, showSymbols, palette)
             Spacer(modifier = Modifier.size(faceBoxWidth))
             Spacer(modifier = Modifier.size(faceBoxWidth))
         }
@@ -82,7 +90,8 @@ private fun MiniFaceGrid(
     onStickerClick: ((Face, Int) -> Unit)?,
     onFaceClick: ((Face) -> Unit)?,
     cellSize: Dp,
-    showSymbols: Boolean
+    showSymbols: Boolean,
+    palette: CubePalette = CubePalette.SOLID
 ) {
     Column(
         modifier = Modifier
@@ -96,6 +105,12 @@ private fun MiniFaceGrid(
             .let {
                 if (onFaceClick != null) it.clickable { onFaceClick(face) } else it
             }
+            .semantics(mergeDescendants = false) {
+                if (onFaceClick != null && onStickerClick == null) {
+                    contentDescription = "Cara ${face.labelEs} (${if (isScanned) "escaneada" else "pendiente"})"
+                    role = Role.Button
+                }
+            }
             .padding(2.dp),
         verticalArrangement = Arrangement.spacedBy(1.5.dp)
     ) {
@@ -107,7 +122,20 @@ private fun MiniFaceGrid(
                     val color = cube[face, idx]
                     val isSelected = selectedSticker == ref
                     val isCenter = idx == 4
-                    val fill = if (isScanned || isCenter) Color(color.argb) else Color(0xFF1F2937)
+                    val fill = if (isScanned || isCenter) Color(color.argb(palette)) else Color(0xFF1F2937)
+                    val isClickable = onStickerClick != null && !isCenter
+
+                    val cellDescription = buildString {
+                        append("Cara ${face.labelEs}, casilla ${idx + 1}")
+                        if (isCenter) append(" (centro fijo)")
+                        if (isScanned || isCenter) {
+                            append(": ${color.displayName}")
+                        } else {
+                            append(": sin escanear")
+                        }
+                        if (isSelected) append(", seleccionada")
+                    }
+
                     Box(
                         modifier = Modifier
                             .size(cellSize)
@@ -122,8 +150,14 @@ private fun MiniFaceGrid(
                                 },
                                 shape = RoundedCornerShape(3.dp)
                             )
+                            .semantics {
+                                contentDescription = cellDescription
+                                if (isClickable) {
+                                    role = Role.Button
+                                }
+                            }
                             .let {
-                                if (onStickerClick != null && !isCenter) {
+                                if (isClickable) {
                                     it.clickable { onStickerClick(face, idx) }
                                 } else {
                                     it
@@ -131,26 +165,20 @@ private fun MiniFaceGrid(
                             },
                         contentAlignment = Alignment.Center
                     ) {
+                        val textColor = Color(color.textArgb(palette))
                         if (isCenter && cellSize >= 16.dp) {
                             Text(
                                 text = face.name,
                                 fontSize = (cellSize.value * 0.48f).sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (color == CubeColor.WHITE || color == CubeColor.YELLOW) {
-                                    Color(0xFF0F172A)
-                                } else {
-                                    Color.White
-                                }
+                                color = textColor
                             )
                         } else if (showSymbols && isScanned) {
                             Text(
                                 text = color.symbol,
                                 fontSize = (cellSize.value * 0.42f).sp,
-                                color = if (color == CubeColor.WHITE || color == CubeColor.YELLOW) {
-                                    Color(0xAA0F172A)
-                                } else {
-                                    Color(0xCCFFFFFF)
-                                }
+                                fontWeight = FontWeight.Bold,
+                                color = textColor
                             )
                         }
                     }
@@ -167,7 +195,8 @@ fun EditableFaceGrid(
     selectedIndex: Int?,
     onSelectIndex: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    showSymbols: Boolean = false
+    showSymbols: Boolean = false,
+    palette: CubePalette = CubePalette.SOLID
 ) {
     Column(
         modifier = modifier
@@ -188,12 +217,18 @@ fun EditableFaceGrid(
                     val c = colors[idx]
                     val isCenter = idx == 4
                     val isSel = selectedIndex == idx
+                    val cellDescription = if (isCenter) {
+                        "Cara ${face.labelEs}, centro fijo: ${c.displayName}"
+                    } else {
+                        "Cara ${face.labelEs}, casilla ${idx + 1}: ${c.displayName}${if (isSel) ", seleccionada" else ""}"
+                    }
+
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Color(c.argb))
+                            .background(Color(c.argb(palette)))
                             .border(
                                 width = if (isSel) 3.5.dp else if (isCenter) 2.dp else 1.dp,
                                 color = when {
@@ -203,11 +238,18 @@ fun EditableFaceGrid(
                                 },
                                 shape = RoundedCornerShape(10.dp)
                             )
+                            .semantics {
+                                contentDescription = cellDescription
+                                if (!isCenter) {
+                                    role = Role.Button
+                                }
+                            }
                             .let {
                                 if (!isCenter) it.clickable { onSelectIndex(idx) } else it
                             },
                         contentAlignment = Alignment.Center
                     ) {
+                        val textColor = Color(c.textArgb(palette))
                         if (isCenter) {
                             Text(
                                 text = "${face.name}\n(Fijo)",
@@ -215,22 +257,14 @@ fun EditableFaceGrid(
                                 lineHeight = 12.sp,
                                 textAlign = TextAlign.Center,
                                 fontWeight = FontWeight.Bold,
-                                color = if (c == CubeColor.WHITE || c == CubeColor.YELLOW) {
-                                    Color(0xFF0F172A)
-                                } else {
-                                    Color.White
-                                }
+                                color = textColor
                             )
                         } else if (showSymbols) {
                             Text(
                                 text = c.symbol,
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (c == CubeColor.WHITE || c == CubeColor.YELLOW) {
-                                    Color(0xAA0F172A)
-                                } else {
-                                    Color(0xEEFFFFFF)
-                                }
+                                color = textColor
                             )
                         }
                     }
