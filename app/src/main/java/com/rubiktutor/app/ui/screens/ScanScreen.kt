@@ -288,7 +288,8 @@ fun ScanScreen(
                         selectedIndex = selectedEditCell,
                         onSelectIndex = { selectedEditCell = it },
                         modifier = Modifier.fillMaxWidth(0.76f),
-                        showSymbols = showSymbols
+                        showSymbols = showSymbols,
+                        palette = palette
                     )
 
                     Row(
@@ -635,7 +636,8 @@ fun ScanScreen(
                         onJumpToFace(face)
                     }
                 },
-                cellSize = 12.dp
+                cellSize = 12.dp,
+                palette = palette
             )
             Column(
                 modifier = Modifier

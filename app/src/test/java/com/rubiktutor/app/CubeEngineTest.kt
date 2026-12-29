@@ -7,6 +7,7 @@ import com.rubiktutor.app.core.model.Face
 import com.rubiktutor.app.core.model.MoveOp
 import com.rubiktutor.app.core.solver.BeginnerSolver
 import com.rubiktutor.app.core.solver.CubeValidator
+import com.rubiktutor.app.core.vision.CubePalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -164,5 +165,29 @@ class CubeEngineTest {
         val encoded = scrambled.serialize()
         assertEquals(54, encoded.length)
         assertEquals(scrambled, CubeState.deserialize(encoded))
+    }
+
+    @Test
+    fun cubeColorPaletteAndContrastProperties() {
+        // Pastel ARGB checks
+        assertEquals(0xFFF8F6F2, CubeColor.WHITE.argb(CubePalette.PASTEL))
+        assertEquals(0xFFEE8692, CubeColor.RED.argb(CubePalette.PASTEL))
+        assertEquals(0xFF86D6A6, CubeColor.GREEN.argb(CubePalette.PASTEL))
+        assertEquals(0xFFF4E88A, CubeColor.YELLOW.argb(CubePalette.PASTEL))
+        assertEquals(0xFFF5AA7E, CubeColor.ORANGE.argb(CubePalette.PASTEL))
+        assertEquals(0xFF80B4EA, CubeColor.BLUE.argb(CubePalette.PASTEL))
+
+        // In pastel palette, every color has high luminance and must use dark slate text for WCAG AAA contrast
+        for (color in CubeColor.entries) {
+            assertEquals("Pastel text for $color must be dark slate", 0xFF0F172A, color.textArgb(CubePalette.PASTEL))
+        }
+
+        // In solid palette, white and yellow use dark text; green uses dark green; red, orange and blue use white
+        assertEquals(0xFF0F172A, CubeColor.WHITE.textArgb(CubePalette.SOLID))
+        assertEquals(0xFF0F172A, CubeColor.YELLOW.textArgb(CubePalette.SOLID))
+        assertEquals(0xFF052E16, CubeColor.GREEN.textArgb(CubePalette.SOLID))
+        assertEquals(0xFFFFFFFF, CubeColor.RED.textArgb(CubePalette.SOLID))
+        assertEquals(0xFFFFFFFF, CubeColor.ORANGE.textArgb(CubePalette.SOLID))
+        assertEquals(0xFFFFFFFF, CubeColor.BLUE.textArgb(CubePalette.SOLID))
     }
 }

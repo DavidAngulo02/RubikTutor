@@ -223,7 +223,8 @@ fun ReviewScreen(
                     selectedSticker = StickerRef(face, idx)
                 },
                 cellSize = 22.dp,
-                showSymbols = showSymbols
+                showSymbols = showSymbols,
+                palette = if (detectedIsPastel || palette == CubePalette.PASTEL) CubePalette.PASTEL else CubePalette.SOLID
             )
         }
 
